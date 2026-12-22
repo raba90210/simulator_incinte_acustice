@@ -1,10 +1,25 @@
-/* Stiluri de bază. Completate în etapa de interfață. */
+/* Stiluri de bază. */
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
   padding: 1rem;
+  max-width: 720px;
 }
 main {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
+}
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+select, input {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  margin-top: 0.2rem;
+  width: 8rem;
+}
+label { display: block; margin: 0.3rem 0; }
+table { border-collapse: collapse; }
+td {
+  padding: 0.3rem 1rem 0.3rem 0;
+  border-bottom: 1px solid #ddd;
 }
