@@ -1,20 +1,27 @@
 // Inițializare aplicație și legătura dintre UI și nucleul fizic.
 // Calculele sunt ușoare, deci rulează direct; calculele grele vor merge prin workers/sim.worker.js.
-import { calculeazaTS, raspunsSPL } from './physics/index.js';
+import { calculeazaTS, raspunsSPL, impedanta, excursie } from './physics/index.js';
 import { initSelectie } from './ui/selectie.js';
 import { initEditor } from './ui/editor.js';
 import { initGrafice, actualizeazaGrafice } from './ui/grafice.js';
 
 const DRIVERE = ['dayton-ds175-8.json'];
-const VOLUM_INITIAL = 20;   // L
 
 let driver = null;
-let cutie = { tip: 'inchisa', Vb: VOLUM_INITIAL };
+// Configurația cutiei și a ascultării, controlată din panoul de grafice.
+let config = {
+  tip: 'bass_reflex',
+  Vb: 20,      // L
+  Sv: 50,      // cm²
+  Lv: 15,      // cm
+  Qb: 7,
+  P: 10,       // W, pentru excursie
+};
 
 export async function initApp() {
   initSelectie(document.getElementById('selectie'), DRIVERE, incarcaDriver);
-  initGrafice(document.getElementById('grafice'), VOLUM_INITIAL, (vb) => {
-    cutie = { ...cutie, Vb: vb };
+  initGrafice(document.getElementById('grafice'), config, (nou) => {
+    config = nou;
     actualizeazaTot();
   });
   await incarcaDriver(DRIVERE[0]);
@@ -30,7 +37,7 @@ async function incarcaDriver(numeFisier) {
 
 function actualizeazaTot() {
   afiseazaRezultate();
-  afiseazaGrafic();
+  afiseazaGrafice();
 }
 
 function afiseazaRezultate() {
@@ -61,11 +68,22 @@ function afiseazaRezultate() {
   container.append(titlu, tabel);
 }
 
-function afiseazaGrafic() {
+function afiseazaGrafice() {
   const frecvente = [];
   for (let f = 10; f <= 200; f *= 1.03) frecvente.push(f);
-  const spl = raspunsSPL(driver, cutie, frecvente);
-  actualizeazaGrafice(frecvente, spl, `Cutie ${cutie.Vb} L`);
+  const cutie = {
+    tip: config.tip,
+    Vb: config.Vb,
+    Sv: config.Sv,
+    Lv: config.Lv,
+    Qb: config.Qb,
+  };
+  actualizeazaGrafice({
+    frecvente,
+    spl: raspunsSPL(driver, cutie, frecvente),
+    impedanta: impedanta(driver, cutie, frecvente).modul,
+    excursie: excursie(driver, cutie, frecvente, config.P),
+  });
 }
 
 initApp().catch((err) => {

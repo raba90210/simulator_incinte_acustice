@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { calculeazaTS, rezistentaBobina, raspunsSPL } from '../js/physics/index.js';
+import { calculeazaTS, rezistentaBobina, raspunsSPL, raspunsSPLGeneral, impedanta, excursie, bassReflex } from '../js/physics/index.js';
 
 const aici = dirname(fileURLToPath(import.meta.url));
 const driver = JSON.parse(readFileSync(join(aici, '../data/drivers/dayton-ds175-8.json'), 'utf8'));
@@ -67,6 +67,40 @@ test('Cutie închisă: sub fc, panta este de aproximativ 12 dB/octavă', () => {
   const [a, b] = raspunsSPL(driver, cutie, [2.5, 5]);
   const panta = b - a;   // dB pe o octavă: SPL crește cu frecvența
   assert.ok(Math.abs(panta - 12) < 1, `panta: ${panta} dB/oct`);
+});
+
+test('Model complet și formula analitică coincid în banda de trecere (cutie închisă)', () => {
+  const cutie = { tip: 'inchisa', Vb: 20 };
+  const fr = [20, 37, 50, 80, 120, 300];
+  const analitic = raspunsSPL(driver, cutie, fr);
+  const complet = raspunsSPLGeneral(driver, cutie, fr);
+  fr.forEach((f, i) => {
+    assert.ok(Math.abs(complet[i] - analitic[i]) < 1, `la ${f} Hz: analitic ${analitic[i]}, complet ${complet[i]}`);
+  });
+});
+
+test('Bass reflex: frecvența de acord este în jurul valorii calculate', () => {
+  const cutie = { tip: 'bass_reflex', Vb: 20, Sv: 50, Lv: 15, Qb: 7 };
+  const { Fb } = bassReflex(driver, cutie);
+  assert.ok(Fb > 50 && Fb < 70, `Fb = ${Fb}`);
+});
+
+test('Bass reflex: vârful SPL este aproape de Fb', () => {
+  const cutie = { tip: 'bass_reflex', Vb: 20, Sv: 50, Lv: 15, Qb: 7 };
+  const { Fb } = bassReflex(driver, cutie);
+  const fr = [];
+  for (let f = 10; f <= 200; f *= 1.02) fr.push(f);
+  const spl = raspunsSPL(driver, cutie, fr);
+  const i = spl.indexOf(Math.max(...spl));
+  assert.ok(fr[i] > 0.8 * Fb && fr[i] < 1.2 * Fb, `vârf la ${fr[i]} Hz, Fb = ${Fb}`);
+});
+
+test('Impedanța și excursia sunt finite și pozitive (bass reflex)', () => {
+  const cutie = { tip: 'bass_reflex', Vb: 20, Sv: 50, Lv: 15, Qb: 7 };
+  const fr = [20, 40, 60, 100, 200];
+  const z = impedanta(driver, cutie, fr).modul;
+  const x = excursie(driver, cutie, fr, 10);
+  for (const v of [...z, ...x]) assert.ok(Number.isFinite(v) && v > 0, `valoare invalidă: ${v}`);
 });
 
 test('Dublarea masei mobile scade Fs cu factorul √2', () => {
