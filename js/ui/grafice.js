@@ -69,6 +69,7 @@ export function initGrafice(container, initial, onChange) {
   }
 
   const grafice = document.createElement('div');
+  grafice.className = 'grafice-plots';
   for (const cheie of Object.keys(PLOTURI)) {
     const div = document.createElement('div');
     div.id = PLOTURI[cheie].id;
