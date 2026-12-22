@@ -1,0 +1,9 @@
+{
+  "id": "cutie-demo-inchisa-20l",
+  "tip": "inchisa",
+  "Vb": { "valoare": 20, "unitate": "L", "tip": "constructiv" },
+  "grosime_pereti": { "valoare": 18, "unitate": "mm", "tip": "constructiv" },
+  "material": "MDF",
+  "Qb": { "valoare": 7, "unitate": "-", "tip": "constructiv" },
+  "sursa": "exemplu, nu date reale"
+}

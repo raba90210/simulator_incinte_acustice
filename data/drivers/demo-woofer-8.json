@@ -1,0 +1,25 @@
+{
+  "id": "driver-demo-woofer-8",
+  "nume": "Woofer demo 8\"",
+  "bobina": {
+    "impedanta_nominala": { "valoare": 8, "unitate": "Ω", "tip": "masurat" },
+    "numar_spire": { "valoare": 60, "unitate": "-", "tip": "constructiv" },
+    "diametru_fir": { "valoare": 0.8, "unitate": "mm", "tip": "constructiv" },
+    "diametru_bobina": { "valoare": 25, "unitate": "mm", "tip": "constructiv" },
+    "material_fir": { "valoare": "cupru", "tip": "constructiv" }
+  },
+  "magnet": {
+    "material": "NdFeB",
+    "Bl": { "valoare": 8.5, "unitate": "T·m", "tip": "derivat" }
+  },
+  "membrana": {
+    "Sd": { "valoare": 0.0342, "unitate": "m²", "tip": "constructiv" },
+    "Mms": { "valoare": 18, "unitate": "g", "tip": "constructiv" },
+    "Xmax": { "valoare": 5, "unitate": "mm", "tip": "constructiv" }
+  },
+  "suspensie": {
+    "Cms": { "valoare": 0.6, "unitate": "mm/N", "tip": "constructiv" },
+    "Rms": { "valoare": 1.2, "unitate": "N·s/m", "tip": "constructiv" }
+  },
+  "sursa": "exemplu, nu date reale de catalog"
+}

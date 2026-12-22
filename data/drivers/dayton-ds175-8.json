@@ -1,0 +1,23 @@
+{
+  "id": "dayton-ds175-8",
+  "nume": "Dayton Audio DS175-8",
+  "bobina": {
+    "impedanta_nominala": { "valoare": 8, "unitate": "Ω", "tip": "masurat" },
+    "Re_masurat": { "valoare": 5.7, "unitate": "Ω", "tip": "masurat" },
+    "Le": { "valoare": 1.06, "unitate": "mH", "tip": "masurat" }
+  },
+  "magnet": {
+    "Bl": { "valoare": 10.4, "unitate": "T·m", "tip": "masurat" }
+  },
+  "membrana": {
+    "Sd": { "valoare": 0.01287, "unitate": "m²", "tip": "masurat" },
+    "Mms": { "valoare": 26, "unitate": "g", "tip": "masurat" },
+    "Xmax": { "valoare": 5.25, "unitate": "mm", "tip": "masurat" }
+  },
+  "suspensie": {
+    "Cms": { "valoare": 0.71, "unitate": "mm/N", "tip": "masurat" },
+    "Rms": { "valoare": 3.708, "unitate": "N·s/m", "tip": "masurat" }
+  },
+  "referinta_fisa": { "Fs": 37, "Qms": 1.63, "Qes": 0.32, "Qts": 0.27, "Vas": 17, "sensibilitate_dB": 86.2 },
+  "sursa": "https://speakerboxlite.com/subwoofers/dayton-audio-ds175-8/specifications (valori din specificațiile publicate; verificare cu fișa oficială încă de făcut)"
+}
