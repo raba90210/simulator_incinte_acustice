@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { calculeazaTS, rezistentaBobina } from '../js/physics/index.js';
+import { calculeazaTS, rezistentaBobina, raspunsSPL } from '../js/physics/index.js';
 
 const aici = dirname(fileURLToPath(import.meta.url));
 const driver = JSON.parse(readFileSync(join(aici, '../data/drivers/dayton-ds175-8.json'), 'utf8'));
@@ -43,6 +43,30 @@ test('Rezultatele sunt numere finite și pozitive', () => {
   for (const [nume, valoare] of Object.entries(r)) {
     assert.ok(Number.isFinite(valoare) && valoare > 0, `${nume} invalid: ${valoare}`);
   }
+});
+
+test('Cutie închisă: la fc, câștigul este Qtc', () => {
+  const cutie = { tip: 'inchisa', Vb: 20 };
+  const ts = calculeazaTS(driver);
+  const alpha = ts.Vas / cutie.Vb;
+  const fc = ts.Fs * Math.sqrt(alpha + 1);
+  const Qtc = ts.Qts * Math.sqrt(alpha + 1);
+  const [spl] = raspunsSPL(driver, cutie, [fc]);
+  assert.ok(Math.abs(spl - (ts.SPL1W + 20 * Math.log10(Qtc))) < 1e-9, `SPL la fc: ${spl}`);
+});
+
+test('Cutie închisă: la frecvențe mari, SPL tinde spre SPL₁W', () => {
+  const cutie = { tip: 'inchisa', Vb: 20 };
+  const ts = calculeazaTS(driver);
+  const [spl] = raspunsSPL(driver, cutie, [5000]);
+  assert.ok(Math.abs(spl - ts.SPL1W) < 0.01, `SPL la 5 kHz: ${spl}, SPL₁W: ${ts.SPL1W}`);
+});
+
+test('Cutie închisă: sub fc, panta este de aproximativ 12 dB/octavă', () => {
+  const cutie = { tip: 'inchisa', Vb: 20 };
+  const [a, b] = raspunsSPL(driver, cutie, [2.5, 5]);
+  const panta = b - a;   // dB pe o octavă: SPL crește cu frecvența
+  assert.ok(Math.abs(panta - 12) < 1, `panta: ${panta} dB/oct`);
 });
 
 test('Dublarea masei mobile scade Fs cu factorul √2', () => {
